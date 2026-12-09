@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KISNA Diamond &amp; Gold Jewellery — AI Visual Finder</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">◆</div>
+      <div>
+        <h1 class="brand-title">KISNA Diamond &amp; Gold Jewellery</h1>
+        <p class="subtitle">AI Jewellery Finder · CLIP Image Embeddings &amp; Pinecone Vector Search</p>
+      </div>
+    </div>
+    <div class="status-group">
+      <span id="status-badge" class="status-badge status-loading">Checking AI &amp; Pinecone…</span>
+      <button id="open-add-modal-btn" class="btn btn-outline" type="button">+ Add to Catalog</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="search-panel card">
+      <div class="mode-tabs" role="tablist">
+        <button class="tab active" data-mode="image" type="button">Upload Jewellery Image</button>
+        <button class="tab" data-mode="text" type="button">Describe Jewellery (Text)</button>
+        <button class="tab" data-mode="catalog" type="button">Explore KISNA Catalogue</button>
+      </div>
+
+      <div id="image-mode" class="mode-content">
+        <div id="dropzone" class="dropzone" tabindex="0">
+          <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+          <div id="dropzone-placeholder" class="dropzone-placeholder">
+            <div class="upload-icon">◇</div>
+            <p class="drop-title">Drop a jewellery photo here, or <span>browse</span></p>
+            <p class="drop-hint">Upload clean, crisp images · Rings, Necklaces, Earrings, Bangles, Pendants</p>
+          </div>
+          <div id="preview-wrapper" class="preview-wrapper hidden">
+            <img id="preview-image" alt="Uploaded jewellery preview" />
+            <button id="clear-image-btn" class="btn btn-small btn-ghost" type="button">Change Image</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="text-mode" class="mode-content hidden">
+        <label class="field-label" for="text-query-input">Describe the piece you are looking for</label>
+        <input
+          id="text-query-input"
+          class="text-input"
+          type="text"
+          placeholder="e.g., traditional 22k gold Kundan necklace with ruby beads and emerald accents"
+        />
+      </div>
+
+      <div id="catalog-mode" class="mode-content hidden">
+        <p class="catalog-intro">Browsing full <strong>KISNA Diamond &amp; Gold Jewellery Collection</strong> (26 Items)</p>
+      </div>
+
+      <div class="controls-grid" id="search-controls">
+        <div class="control-item">
+          <label for="topk-slider">TOP-K Results: <strong id="topk-value">5</strong></label>
+          <input id="topk-slider" type="range" min="1" max="15" value="5" />
+        </div>
+
+        <div class="control-item">
+          <label for="category-filter">Category</label>
+          <select id="category-filter">
+            <option value="All">All Categories</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label for="metal-filter">Metal</label>
+          <select id="metal-filter">
+            <option value="All">All Metals</option>
+          </select>
+        </div>
+
+        <div class="control-item">
+          <label for="price-filter">Max Price (₹)</label>
+          <input id="price-filter" type="number" min="0" step="5000" placeholder="No limit" />
+        </div>
+      </div>
+
+      <div class="actions-row" id="search-actions">
+        <button id="search-btn" class="btn btn-primary" type="button">Find Similar Jewellery</button>
+      </div>
+    </section>
+
+    <section id="results-section" class="results-section hidden">
+      <div class="results-header">
+        <h2 id="results-title">Top Matches</h2>
+        <span id="results-meta" class="results-meta"></span>
+      </div>
+      <div id="results-grid" class="results-grid"></div>
+    </section>
+
+    <section id="catalog-section" class="results-section hidden">
+      <div class="results-header">
+        <h2>KISNA Company Catalogue</h2>
+        <span id="catalog-meta" class="results-meta">Showing all items</span>
+      </div>
+      <div id="catalog-grid" class="results-grid"></div>
+    </section>
+
+    <section id="empty-state" class="empty-state card">
+      <h3>How KISNA AI Finder Works</h3>
+      <ol>
+        <li><strong>Upload</strong> a customer photo of any jewellery piece.</li>
+        <li><strong>CLIP AI Engine</strong> converts the image into a high-dimensional vector capturing intricate shapes, metals, and gemstones.</li>
+        <li><strong>Pinecone Vector DB</strong> computes cosine similarity against KISNA's inventory to return accurate 0%–100% matched TOP-K recommendations.</li>
+      </ol>
+    </section>
+  </main>
+
+  <div id="add-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card card">
+      <div class="modal-header">
+        <h3>Add Jewellery to KISNA Catalog</h3>
+        <button id="close-add-modal-btn" class="btn btn-small btn-ghost" type="button">✕</button>
+      </div>
+      <form id="add-item-form" class="add-form">
+        <div class="form-grid">
+          <label>SKU *<input name="sku" required placeholder="KISNA-NCK-999" /></label>
+          <label>Name *<input name="name" required placeholder="Royal Diamond Choker" /></label>
+          <label>Category *
+            <select name="category" required>
+              <option value="Necklace">Necklace</option>
+              <option value="Ring">Ring</option>
+              <option value="Earrings">Earrings</option>
+              <option value="Bangle">Bangle</option>
+              <option value="Bracelet">Bracelet</option>
+              <option value="Pendant">Pendant</option>
+            </select>
+          </label>
+          <label>Metal *
+            <select name="metal" required>
+              <option value="22K Yellow Gold">22K Yellow Gold</option>
+              <option value="18K Yellow Gold">18K Yellow Gold</option>
+              <option value="18K White Gold">18K White Gold</option>
+              <option value="18K Rose Gold">18K Rose Gold</option>
+              <option value="Platinum">Platinum</option>
+            </select>
+          </label>
+          <label>Gemstone<input name="gemstone" value="Diamond" /></label>
+          <label>Price (INR ₹)<input name="price" type="number" step="1000" min="0" value="125000" /></label>
+        </div>
+        <label>Description<textarea name="description" rows="2" placeholder="Craftsmanship, cut, clarity and design details..."></textarea></label>
+        <label>Product Image *<input name="file" type="file" accept="image/png,image/jpeg,image/webp" required /></label>
+        <div class="modal-actions">
+          <span id="add-status" class="add-status"></span>
+          <button class="btn btn-primary" type="submit">Embed &amp; Index in Pinecone</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
